@@ -16,8 +16,8 @@ permissions:
   contents: read
 
 jobs:
-  backend-check:
-    name: Backend - Install and Syntax Check
+    backend-check:
+    name: Backend - Install, Syntax and Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -45,6 +45,9 @@ jobs:
             node --check "$file"
           done
 
+      - name: Run backend API tests
+        working-directory: backend
+        run: npm test
   frontend-check:
     name: Frontend - Lint and Build
     runs-on: ubuntu-latest
