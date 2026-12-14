@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { TbDots } from "react-icons/tb";
 import { TaskMenu } from "./PopUp";
@@ -22,12 +22,6 @@ const TaskBox = ({
 	const [collapse, setCollapse] = useState(true);
 	const [taskMenuP, setTaskMenuP] = useState(false);
 	const dispatch = useDispatch();
-	const handleClickOutside = (event) => {
-		if (taskMenuP && !event?.target.closest(".popup-box")) {
-			setTaskMenuP(false);
-		}
-	};
-
 	const handleUpdateCategory = (category) => {
 		dispatch(setUpdateCategoryM(true));
 		dispatch(
@@ -40,6 +34,11 @@ const TaskBox = ({
 	};
 
 	useEffect(() => {
+		const handleClickOutside = (event) => {
+			if (taskMenuP && !event?.target.closest(".popup-box")) {
+				setTaskMenuP(false);
+			}
+		};
 		document.addEventListener("mousedown", handleClickOutside);
 		return () => {
 			document.removeEventListener("mousedown", handleClickOutside);

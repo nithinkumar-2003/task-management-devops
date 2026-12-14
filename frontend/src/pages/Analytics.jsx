@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "../css/Analytics.css";
 import useGetAnalytics from "../hooks/useGetAnalytics";
 import Loading from "../components/Loading";

@@ -6,7 +6,7 @@ import {
 	setBoardEmail,
 } from "../redux/slices/stateSlice";
 import { addAuth } from "../redux/slices/authSlice";
-const useAddToBoard = (e, setLoad, dispatch, email) => {
+const addToBoard = (e, setLoad, dispatch, email) => {
 	setLoad("Loading...");
 	e.target.disabled = true;
 	fetch(`${import.meta.env.VITE_BACKEND_URL}/api/user/board`, {
@@ -38,4 +38,4 @@ const useAddToBoard = (e, setLoad, dispatch, email) => {
 		});
 };
 
-export default useAddToBoard;
+export default addToBoard;

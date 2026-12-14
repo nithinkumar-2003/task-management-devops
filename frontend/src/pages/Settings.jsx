@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "react-toastify";
 import { checkValidSignUpFrom } from "../utils/validate";
 import { PiEye, PiEyeClosedLight } from "react-icons/pi";
@@ -17,9 +17,6 @@ const Settings = () => {
 	const [load, setLoad] = useState("");
 	const [isShowO, setIsShowO] = useState(false);
 	const [isShowN, setIsShowN] = useState(false);
-	const dashboardSection = useSelector(
-		(store) => store.state.dashboardSection
-	);
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
 

@@ -11,7 +11,7 @@ import {
 	updateInProgressTask,
 	updateTodoTask,
 } from "../redux/slices/taskSlice";
-const useUpdateTask = (
+const updateTask = (
 	e,
 	setLoad,
 	title,
@@ -74,4 +74,4 @@ const useUpdateTask = (
 		});
 };
 
-export default useUpdateTask;
+export default updateTask;

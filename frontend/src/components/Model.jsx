@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import { useState } from "react";
 import "../css/Model.css";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -16,18 +16,18 @@ import { AiFillDelete, AiOutlinePlus } from "react-icons/ai";
 import { PiCodesandboxLogoDuotone } from "react-icons/pi";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { removeAuth } from "../redux/slices/authSlice";
-import useAddTask from "../hooks/useAddTask";
+import addTask from "../api/addTask";
 import { toast } from "react-toastify";
-import useDeleteTask from "../hooks/useDeleteTask";
+import deleteTask from "../api/deleteTask";
 import useGetTask from "../hooks/useGetTask";
 import Loading from "./Loading";
 import { getMonthDate, simpleDate } from "../utils/generateDate";
-import useUpdateTask from "../hooks/useUpdateTask";
+import updateTask from "../api/updateTask";
 import CheckBoxUnselect from "../assets/checkbox_unselect.png";
 import CheckBoxSelect from "../assets/checkbox_select.png";
-import useAddToBoard from "../hooks/useAddToBoard";
+import addToBoard from "../api/addToBoard";
 import { checkValidEmail } from "../utils/validate";
-import useUpdateCategory from "../hooks/useUpdateCategory";
+import updateCategory from "../api/updateCategory";
 
 export const AddPeople = () => {
 	const dispatch = useDispatch();
@@ -39,7 +39,7 @@ export const AddPeople = () => {
 			toast.error(validError);
 			return;
 		}
-		useAddToBoard(e, setLoad, dispatch, email);
+		addToBoard(e, setLoad, dispatch, email);
 	};
 	return (
 		<div className="model-container">
@@ -101,7 +101,7 @@ export const UpdateCategory = () => {
 	);
 	const taskId = useSelector((store) => store.state.taskMId);
 	const handleUpdateCategory = (e) => {
-		useUpdateCategory(
+		updateCategory(
 			e,
 			setLoad,
 			dispatch,
@@ -175,7 +175,7 @@ export const TaskDelete = () => {
 	const id = useSelector((store) => store.state.taskMId);
 	const [load, setLoad] = useState("");
 	const handleTaskDelete = (e) => {
-		useDeleteTask(e, setLoad, dispatch, id);
+		deleteTask(e, setLoad, dispatch, id);
 	};
 
 	return (
@@ -223,7 +223,7 @@ export const TaskCard = () => {
 			});
 			if (listName.length == 0) {
 				if (task == "") {
-					useAddTask(
+					addTask(
 						e,
 						setLoad,
 						title,
@@ -234,7 +234,7 @@ export const TaskCard = () => {
 						dispatch
 					);
 				} else {
-					useUpdateTask(
+					updateTask(
 						e,
 						setLoad,
 						title,
@@ -384,7 +384,7 @@ export const TaskCard = () => {
 									}`}
 								>
 									<div>
-										<div>Don't assign to any email</div>
+										<div>Don&apos;t assign to any email</div>
 										<button
 											type="button"
 											onClick={() => {
@@ -398,7 +398,7 @@ export const TaskCard = () => {
 									{assign && (
 										<div>
 											<div>
-												Don't change to assign email
+												Don&apos;t change to assign email
 											</div>
 											<button
 												type="button"
@@ -458,7 +458,7 @@ export const TaskCard = () => {
 														? {
 																...item,
 																isDone: !el.isDone,
-														  }
+															}
 														: item
 												)
 											)
@@ -492,7 +492,7 @@ export const TaskCard = () => {
 																...item,
 																name: e.target
 																	.value,
-														  }
+															}
 														: item
 												)
 											)
@@ -521,7 +521,7 @@ export const TaskCard = () => {
 				<div className="model-btns">
 					<label
 						htmlFor="model-card-date"
-						onClick={(e) =>
+						onClick={() =>
 							document
 								?.getElementById("model-card-date")
 								?.showPicker()

@@ -14,7 +14,7 @@ import {
 	deleteInProgressTask,
 	deleteTodoTask,
 } from "../redux/slices/taskSlice";
-const useUpdateCategory = (
+const updateCategory = (
 	e,
 	setLoad,
 	dispatch,
@@ -69,4 +69,4 @@ const useUpdateCategory = (
 		});
 };
 
-export default useUpdateCategory;
+export default updateCategory;

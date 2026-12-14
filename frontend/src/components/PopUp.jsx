@@ -1,4 +1,3 @@
-import React from "react";
 import "../css/PopUp.css";
 import { useDispatch } from "react-redux";
 import {
@@ -9,7 +8,7 @@ import {
 	setTaskM,
 } from "../redux/slices/stateSlice";
 import { toast } from "react-toastify";
-import useAllTaskFilter from "../hooks/useAllTaskFilter";
+import filterTasks from "../api/filterTasks";
 
 export const TaskMenu = ({ setTaskMenuP, id, task }) => {
 	const dispatch = useDispatch();
@@ -52,7 +51,7 @@ export const TaskFilter = () => {
 	const dispatch = useDispatch();
 	const handleFilter = (days) => {
 		dispatch(setTaskFilterP(false));
-		useAllTaskFilter(dispatch, days);
+		filterTasks(dispatch, days);
 	};
 
 	return (

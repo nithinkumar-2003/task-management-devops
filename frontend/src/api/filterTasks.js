@@ -8,7 +8,7 @@ import {
 import { setLoading } from "../redux/slices/stateSlice";
 import { toast } from "react-toastify";
 
-const useAllTaskFilter = (dispatch, days) => {
+const filterTasks = (dispatch, days) => {
 	dispatch(setLoading(true));
 	fetch(`${import.meta.env.VITE_BACKEND_URL}/api/task/all?days=${days}`, {
 		method: "GET",
@@ -31,4 +31,4 @@ const useAllTaskFilter = (dispatch, days) => {
 		});
 };
 
-export default useAllTaskFilter;
+export default filterTasks;

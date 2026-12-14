@@ -2,7 +2,7 @@ import getHeader from "../utils/header";
 import { toast } from "react-toastify";
 import { setTaskCardM, setTaskM } from "../redux/slices/stateSlice";
 import { addTodoTask } from "../redux/slices/taskSlice";
-const useAddTask = (
+const addTask = (
 	e,
 	setLoad,
 	title,
@@ -46,4 +46,4 @@ const useAddTask = (
 		});
 };
 
-export default useAddTask;
+export default addTask;

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Backlog from "./Backlog";
 import ToDo from "./ToDo";
 import InProgress from "./InProgress";
@@ -27,17 +27,17 @@ const Board = () => {
 	const taskFilterName = useSelector((store) => store.state.taskFilterName);
 	const dispatch = useDispatch();
 
-	const handleClickOutside = (event) => {
-		if (taskFilter && !event?.target.closest(".popup-box")) {
-			dispatch(setTaskFilterP(false));
-		}
-	};
 	useEffect(() => {
+		const handleClickOutside = (event) => {
+			if (taskFilter && !event?.target.closest(".popup-box")) {
+				dispatch(setTaskFilterP(false));
+			}
+		};
 		document.addEventListener("mousedown", handleClickOutside);
 		return () => {
 			document.removeEventListener("mousedown", handleClickOutside);
 		};
-	}, [taskFilter]);
+	}, [taskFilter, dispatch]);
 
 	useAllTask();
 

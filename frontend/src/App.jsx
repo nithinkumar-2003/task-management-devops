@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import PageNotFound from "./pages/PageNotFound";
@@ -19,34 +19,33 @@ function App() {
 	const loading = useSelector((store) => store.state.loading);
 	const auth = useSelector((store) => store.auth);
 	const token = localStorage.getItem("token");
-	const getAuthUser = () => {
-		dispatch(setLoading(true));
-		fetch(`${import.meta.env.VITE_BACKEND_URL}/api/user/profile`, {
-			method: "GET",
-			headers: getHeader(),
-		})
-			.then((res) => res.json())
-			.then((json) => {
-				dispatch(setLoading(false));
-				if (json?.data) {
-					dispatch(addAuth(json.data));
-					navigate("/");
-				} else {
-					navigate("/login");
-					toast.error("You are not logged in");
-				}
-			})
-			.catch((err) => {
-				toast.error("Something went wrong");
-				dispatch(setLoading(false));
-			});
-	};
-
 	useEffect(() => {
+		const getAuthUser = () => {
+			dispatch(setLoading(true));
+			fetch(`${import.meta.env.VITE_BACKEND_URL}/api/user/profile`, {
+				method: "GET",
+				headers: getHeader(),
+			})
+				.then((res) => res.json())
+				.then((json) => {
+					dispatch(setLoading(false));
+					if (json?.data) {
+						dispatch(addAuth(json.data));
+						navigate("/");
+					} else {
+						navigate("/login");
+						toast.error("You are not logged in");
+					}
+				})
+				.catch(() => {
+					toast.error("Something went wrong");
+					dispatch(setLoading(false));
+				});
+		};
 		if (token && !auth) {
 			getAuthUser();
 		}
-	}, [token, pathname, auth]);
+	}, [token, pathname, auth, dispatch, navigate]);
 
 	return (
 		<div className="app-container">

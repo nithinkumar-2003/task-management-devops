@@ -7,7 +7,7 @@ import {
 	deleteInProgressTask,
 	deleteTodoTask,
 } from "../redux/slices/taskSlice";
-const useDeleteTask = (e, setLoad, dispatch, id) => {
+const deleteTask = (e, setLoad, dispatch, id) => {
 	setLoad("Loading...");
 	e.target.disabled = true;
 	fetch(`${import.meta.env.VITE_BACKEND_URL}/api/task/${id}`, {
@@ -42,4 +42,4 @@ const useDeleteTask = (e, setLoad, dispatch, id) => {
 		});
 };
 
-export default useDeleteTask;
+export default deleteTask;
