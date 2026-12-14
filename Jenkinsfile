@@ -1,9 +1,15 @@
 
 pipeline {
-    agent any
+    agent {
+        node {
+            label 'built-in'
+            customWorkspace 'D:/JenkinsWorkspaces/Task-Management-DevOps-CI'
+        }
+    }
 
     options {
         timestamps()
+        disableConcurrentBuilds()
     }
 
     environment {
@@ -14,25 +20,19 @@ pipeline {
 
     stages {
 
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Backend Tests') {
             steps {
                 dir('backend') {
-                    bat 'npm ci'
+                    bat 'npm ci --cache "D:/npm-cache"'
                     bat 'npm test'
                 }
             }
         }
 
-        stage('Frontend Build and Lint') {
+        stage('Frontend Lint and Build') {
             steps {
                 dir('frontend') {
-                    bat 'npm ci'
+                    bat 'npm ci --cache "D:/npm-cache"'
                     bat 'npm run lint'
                     bat 'npm run build'
                 }
@@ -54,11 +54,11 @@ pipeline {
 
     post {
         success {
-            echo 'All tests passed and SonarQube analysis completed!'
+            echo 'Tests, builds and SonarQube analysis completed!'
         }
 
         failure {
-            echo 'Pipeline failed. Check the Console Output.'
+            echo 'Pipeline failed. Check Console Output.'
         }
     }
 }
