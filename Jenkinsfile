@@ -1,4 +1,3 @@
-
 pipeline {
     agent {
         node {
@@ -50,11 +49,19 @@ pipeline {
                 }
             }
         }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Tests, builds and SonarQube analysis completed!'
+            echo 'Tests, builds, SonarQube analysis and Quality Gate completed successfully!'
         }
 
         failure {
