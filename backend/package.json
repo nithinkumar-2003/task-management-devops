@@ -7,7 +7,7 @@
 		"node": "18.17.1"
 	},
 	"scripts": {
-		"test": "node --test",
+		"test": "node --test --test-concurrency=1",
 		"start": "node server.js",
 		"dev": "nodemon server.js"
 	},
