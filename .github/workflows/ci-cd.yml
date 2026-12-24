@@ -1,23 +1,24 @@
-name: Task Management CD
+name: Task Management CI/CD
 
-# Runs after "Task Management CI" passes on main: builds both images, pushes them to ECR,
-# then deploys them to the EC2 server through AWS Systems Manager.
-# No AWS keys are stored: GitHub's OIDC token is exchanged for a short-lived AWS role.
+# One pipeline:
+#   every push to main or feature/** and every pull request: backend tests, frontend lint and build
+#   pushes to main only (or a manual run on main): build images, push to ECR, deploy to EC2
+# No AWS keys are stored: GitHub's OIDC token is exchanged for a short-lived AWS role
+# that only the "production" environment (main branch) can use.
 on:
-  workflow_run:
-    workflows: ["Task Management CI"]
-    types: [completed]
-    branches: [main]
+  push:
+    branches:
+      - main
+      - "feature/**"
+
+  pull_request:
+    branches:
+      - main
 
   workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write
-
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
 
 env:
   AWS_REGION: ap-south-1
@@ -25,14 +26,96 @@ env:
   EC2_INSTANCE_ID: i-0bab126d194070f8f
 
 jobs:
+  backend-check:
+    name: Backend - Install, Syntax and Tests
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      MONGODB_TEST_URI: mongodb://127.0.0.1:27017/task_management_test
+      JWT_SECRET: ci-only-test-secret-not-for-production
+      FRONTEND_URL: http://localhost:5173
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Check JavaScript syntax
+        working-directory: backend
+        shell: bash
+        run: |
+          find . -type d -name node_modules -prune -o -type f -name '*.js' -print0 |
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+
+      - name: Run backend API tests
+        working-directory: backend
+        run: npm test
+
+  frontend-check:
+    name: Frontend - Lint and Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run ESLint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
   build-and-push:
     name: Build and push images to ECR
+    needs: [backend-check, frontend-check]
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push')
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
 
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
@@ -40,8 +123,6 @@ jobs:
     steps:
       - name: Checkout the tested commit
         uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set image tag
         id: tag
@@ -72,6 +153,12 @@ jobs:
     name: Deploy to EC2
     needs: build-and-push
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     environment:
       name: production
       url: ${{ steps.deploy.outputs.url }}
@@ -79,8 +166,6 @@ jobs:
     steps:
       - name: Checkout the tested commit
         uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
