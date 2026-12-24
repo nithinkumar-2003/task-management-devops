@@ -1,0 +1,50 @@
+# Production stack for EC2. Images come from ECR and only Nginx (port 80) is public.
+# Needs a .env file beside it with: REGISTRY, BACKEND_TAG, FRONTEND_TAG, FRONTEND_URL, JWT_SECRET
+services:
+
+  mongo:
+    image: mongo:7
+    container_name: task-management-mongo
+    restart: unless-stopped
+    command: ["mongod", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - task_management_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    image: ${REGISTRY:?}/task-management-backend:${BACKEND_TAG:?}
+    container_name: task-management-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "9001"
+      MONGODB_URI: mongodb://mongo:27017/task_management
+      FRONTEND_URL: ${FRONTEND_URL:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9001/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  frontend:
+    image: ${REGISTRY:?}/task-management-frontend:${FRONTEND_TAG:?}
+    container_name: task-management-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  task_management_mongo_data:
