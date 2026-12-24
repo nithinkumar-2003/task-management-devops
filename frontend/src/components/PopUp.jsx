@@ -31,7 +31,7 @@ export const TaskMenu = ({ setTaskMenuP, id, task }) => {
 			return;
 		}
 		navigator.clipboard.writeText(
-			`${import.meta.env.VITE_FRONTEND_URL}/task/${id}`
+			`${window.location.origin}/task/${id}`
 		);
 
 		setTaskMenuP(false);
