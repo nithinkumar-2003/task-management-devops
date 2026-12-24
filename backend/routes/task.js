@@ -10,12 +10,13 @@ const {
 } = require("../controllers/task");
 const wrapAsync = require("../middlewares/wrapAsync");
 const { authorization } = require("../middlewares/authorization");
+const { validateBody, validateTaskId } = require("../middlewares/validate");
 
 router.get("/all", authorization, wrapAsync(getAllTask));
-router.get("/:id", wrapAsync(getTask));
-router.post("/add", authorization, wrapAsync(addTask));
-router.put("/:id", authorization, wrapAsync(updateTask));
-router.delete("/:id", authorization, wrapAsync(deleteTask));
-router.put("/category/:id", authorization, wrapAsync(updateCategory));
+router.get("/:id", validateTaskId, wrapAsync(getTask));
+router.post("/add", authorization, validateBody("task"), wrapAsync(addTask));
+router.put("/:id", authorization, validateTaskId, validateBody("task"), wrapAsync(updateTask));
+router.delete("/:id", authorization, validateTaskId, wrapAsync(deleteTask));
+router.put("/category/:id", authorization, validateTaskId, validateBody("category"), wrapAsync(updateCategory));
 
 module.exports = router;

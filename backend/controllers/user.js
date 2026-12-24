@@ -41,12 +41,6 @@ const updateUser = async (req, res) => {
 	}
 };
 
-const getAllUsers = async (req, res) => {
-	const allUsers = await User.find({ _id: { $ne: req.user._id } })
-		.select("-password")
-		.sort({ _id: -1 });
-	res.status(200).send({ data: allUsers });
-};
 const updateBoard = async (req, res) => {
 	let { email } = req.body;
 	const userData = await User.findByIdAndUpdate(
@@ -62,4 +56,4 @@ const updateBoard = async (req, res) => {
 	});
 };
 
-module.exports = { getAuthUser, updateUser, getAllUsers, updateBoard };
+module.exports = { getAuthUser, updateUser, updateBoard };
