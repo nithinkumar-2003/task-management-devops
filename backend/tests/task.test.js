@@ -161,10 +161,10 @@ test("DELETE /api/task/:id should delete a task", async () => {
 });
 
 // 7. Verify deleted task
-test("GET /api/task/:id should return null after deletion", async () => {
+test("GET /api/task/:id should return 404 after deletion", async () => {
     const response = await request(app)
         .get(`/api/task/${taskId}`);
 
-    assert.equal(response.statusCode, 200);
-    assert.equal(response.body.data, null);
+    assert.equal(response.statusCode, 404);
+    assert.equal(response.body.message, "Task Not Found");
 });

@@ -3,6 +3,7 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const { rejectOperators } = require("./middlewares/validate");
 
 const app = express();
 
@@ -16,6 +17,9 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Block MongoDB operators such as {"$ne": null} in any request (NoSQL injection)
+app.use(rejectOperators);
 
 // Import routes
 const authRouter = require("./routes/auth");
